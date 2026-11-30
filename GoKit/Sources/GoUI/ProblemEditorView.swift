@@ -99,6 +99,9 @@ public struct ProblemEditorView: View {
                 HomeworkBook(homework: homework, onSelect: model.load)
             }
         }
+        .sheet(isPresented: $model.isShowingAcknowledgements) {
+            AcknowledgementsView()
+        }
     }
 
     private var panel: some View {
@@ -123,7 +126,13 @@ public struct ProblemEditorView: View {
             }
 
             Divider()
-            Toggle("显示坐标", isOn: $model.showCoordinates)
+            HStack(spacing: 12) {
+                Toggle("显示坐标", isOn: $model.showCoordinates)
+                Spacer(minLength: 8)
+                Button("致谢与许可") { model.isShowingAcknowledgements = true }
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
         }
         .padding(4)
     }

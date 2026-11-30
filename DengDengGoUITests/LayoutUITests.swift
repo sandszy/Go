@@ -122,6 +122,35 @@ final class LayoutUITests: XCTestCase {
         attachScreenshot(of: app, named: "竖屏-对弈数子")
     }
 
+    /// 致谢页（需求说明 F9）：面板最后一行的入口能打开页面，标题和第一件作品在，关得掉。
+    @MainActor
+    func testAcknowledgementsPage() {
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication()
+        app.launchArguments = ["-katagoHardware", "off", "-sampleProblem"]
+        app.launch()
+
+        app.buttons["致谢与许可"].tap()
+        XCTAssertTrue(app.navigationBars["致谢与许可"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["KataGo"].waitForExistence(timeout: 3))
+        attachFullScreenshot(of: app, named: "致谢-竖屏")
+
+        // 等转屏动画结束再截图，横屏也看一眼。
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let landscape = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in
+                let frame = app.windows.firstMatch.frame
+                return frame.width > frame.height
+            },
+            object: nil
+        )
+        XCTAssertEqual(XCTWaiter().wait(for: [landscape], timeout: 3), .completed)
+        attachFullScreenshot(of: app, named: "致谢-横屏")
+
+        app.buttons["关闭"].tap()
+        XCTAssertFalse(app.navigationBars["致谢与许可"].waitForExistence(timeout: 1))
+    }
+
     /// 界面原则（技术架构第 8 节）：横屏时摆题面板上的原图一眼就能看到，不用往下滚动。
     /// 用最占地方的情况查：带原图、标着没拍全（“原图”那一行多了提示和“已经全了”），上面还有拿出题目的提示。
     @MainActor
@@ -155,6 +184,18 @@ final class LayoutUITests: XCTestCase {
         app.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH %@", "棋盘，"))
             .firstMatch
+    }
+
+    /// 抓整屏。iPad 横屏时 app.screenshot() 会把画面转 90° 还裁边；Duo 的 XCUIScreen 抓到的又是另一块黑屏，按机型选。
+    @MainActor
+    private func attachFullScreenshot(of app: XCUIApplication, named name: String) {
+        let screenshot = UIDevice.current.userInterfaceIdiom == .pad
+            ? XCUIScreen.main.screenshot()
+            : app.screenshot()
+        let attachment = XCTAttachment(screenshot: screenshot)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 
     /// 抓 App 自己的窗口：iPhone Duo 有内外两块屏，XCUIScreen 抓到的是另一块，整张是黑的。

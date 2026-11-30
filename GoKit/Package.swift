@@ -17,8 +17,13 @@ let package = Package(
         .target(name: "GoCore", swiftSettings: optimizedInDebug),
         // 从照片里识别印刷习题：找棋盘图、认棋子、读"黑先"和题号。
         .target(name: "GoVision", dependencies: ["GoCore"], swiftSettings: optimizedInDebug),
-        // 棋盘和摆题界面，iOS 和 macOS 都能编译。
-        .target(name: "GoUI", dependencies: ["GoCore", "GoVision"]),
+        // 棋盘和摆题界面，iOS 和 macOS 都能编译。Licenses 里是致谢页的许可原文。
+        // 目录不能叫 Resources：Xcode 给资源 bundle 签名时不认 bundle 根下的 Resources 目录。
+        .target(
+            name: "GoUI",
+            dependencies: ["GoCore", "GoVision"],
+            resources: [.copy("Licenses")]
+        ),
         // 开发工具：把棋盘渲染成 PNG，没有模拟器时也能检查画面。
         .executableTarget(
             name: "board-snapshot",

@@ -218,6 +218,8 @@ public final class ProblemEditorModel {
     public private(set) var uncertainPoints: Set<Point> = []
     /// 为 true 时界面弹出作业本。
     public var isShowingHomework = false
+    /// 为 true 时界面弹出致谢页。
+    public var isShowingAcknowledgements = false
     /// 没有时不存题，作业本按钮也不显示。
     public let homework: HomeworkStore?
 

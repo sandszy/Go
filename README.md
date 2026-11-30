@@ -1,6 +1,6 @@
 # 登登围棋
 
-以 iPad 为主的围棋学习 App：拍下印刷的作业题，摆上棋盘自己做，AI 给每一手打分、替对手应；也可以在空棋盘上和 AI 下一整盘，下完按按钮数子。
+iPad 专用的围棋学习 App：拍下印刷的作业题，摆上棋盘自己做，AI 给每一手打分、替对手应；也可以在空棋盘上和 AI 下一整盘，下完按按钮数子。
 
 ## 目录
 
@@ -29,7 +29,7 @@
 Scripts/fetch-katago-model.sh
 ```
 
-下载到 `DengDengGo/Engine/kata1-b18c384nbt.bin.gz`，编译时自动打包进 App。没有模型时 App 照样能编译，只是不打分。KataGo 的模型按 KataGo Neural Network License 发布，可以随 App 分发，但要附上版权和许可声明；上架前要在 App 里加一个“致谢”页，放 KataGo 和模型的许可。
+下载到 `DengDengGo/Engine/kata1-b18c384nbt.bin.gz`，编译时自动打包进 App。没有模型时 App 照样能编译，只是不打分。KataGo 的模型按 KataGo Neural Network License 发布，可以随 App 分发，但要附上版权和许可声明。App 里有“致谢与许可”页（“显示坐标”那一行右边），许可原文在 `GoKit/Sources/GoUI/Licenses/`。
 
 启动参数（`-katagoHardware`、`-engineSelfTest` 等）见[技术架构](docs/技术架构.md#6-构建运行和测试)。在 Xcode 里是 Product → Scheme → Edit Scheme → Run → Arguments。
 
