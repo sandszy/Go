@@ -1,6 +1,6 @@
 # 登登围棋
 
-iPad 专用的围棋学习 App：拍下印刷的作业题，摆上棋盘自己做，AI 给每一手打分、替对手应；也可以在空棋盘上和 AI 下一整盘，下完按按钮数子。
+iPad 和 iPhone 都能用的围棋学习 App：拍下印刷的作业题，摆上棋盘自己做，AI 给每一手打分、替对手应；也可以在空棋盘上和 AI 下一整盘，下完按按钮数子。
 
 ## 目录
 
@@ -68,11 +68,15 @@ cd GoKit && swift test -Xswiftc -plugin-path -Xswiftc /Library/Developer/Command
 
 识别测试有两部分：一部分用程序画的棋谱图，随时能跑；另一部分读真实的作业照片。照片是孩子的作业，不进仓库（见 `.gitignore`），放在仓库根目录的 `棋盘照片样例/` 或 `Samples/` 文件夹里时才会测：已知内容的几张逐子核对，其余的打印识别结果供人工对照。新拍的照片放进去就会跑。
 
-界面布局的 UI 测试（横屏、竖屏、提示位置）在 iPhone Duo 模拟器上跑，截图会存进测试结果。Duo 的系统不允许代码转屏，用这个脚本：它会打开 DeviceHub、转一次屏，横竖两个方向各跑一遍再汇总（终端需要辅助功能权限）。每次只验当前方向的那条布局，另一条跳过；横屏原图不用滚动是 iPad 的界面原则，手机上跳过：
+界面布局的 UI 测试（横屏、竖屏、提示位置）在 iPhone 16 Pro 模拟器上跑，测试自己用 `XCUIDevice` 转屏，截图会存进测试结果。横屏原图不用滚动是 iPad 的界面原则，手机上跳过：
 
 ```bash
-Scripts/ui-tests-duo.sh
+xcodebuild test -project DengDengGo.xcodeproj -scheme DengDengGo \
+  -destination 'platform=iOS Simulator,name=iPhone 16 Pro 测试' \
+  -derivedDataPath build/dd -only-testing:DengDengGoUITests/LayoutUITests
 ```
+
+（`Scripts/ui-tests-duo.sh` 是给已删除的 iPhone Duo 用的，已经不用了。）
 
 ## 渲染棋盘
 

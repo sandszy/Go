@@ -1,7 +1,8 @@
 import UIKit
 import XCTest
 
-/// 上架截图：只给 13 寸 iPad 用（App Store 要求的 2064×2752 / 2752×2064）。
+/// 上架截图：在 App Store 要求尺寸的 iPhone 或 iPad 上跑
+/// （iPhone 灵动岛中/大尺寸，iPad 13 寸或 12.9 寸）。
 /// 用 xcodebuild 只跑这一条，再从 xcresult 里导出附件：
 /// `xcodebuild test -only-testing:DengDengGoUITests/AppStoreScreenshotsTests`.
 final class AppStoreScreenshotsTests: XCTestCase {
@@ -11,10 +12,17 @@ final class AppStoreScreenshotsTests: XCTestCase {
 
     @MainActor
     func testCaptureAppStoreScreenshots() throws {
-        // 手机模拟器上不跑；iPad mini 也不是 App Store 要的 13 寸。
-        try XCTSkipIf(UIDevice.current.userInterfaceIdiom != .pad, "上架截图在 iPad 上拍")
+        // 只在上架支持的尺寸上拍：竖屏的像素数要在 App Store 接受的列表里。
         let screen = UIScreen.main.bounds
-        try XCTSkipIf(min(screen.width, screen.height) < 1000, "上架截图要用 13 寸 iPad 拍")
+        let scale = UIScreen.main.scale
+        let pixels = (Int(screen.width * scale), Int(screen.height * scale))
+        let portrait = (min(pixels.0, pixels.1), max(pixels.0, pixels.1))
+        let accepted = [
+            [1206, 2622], [1179, 2556], // iPhone 灵动岛中尺寸
+            [1320, 2868], [1290, 2796], [1260, 2736], // iPhone 灵动岛大尺寸
+            [2048, 2732], [2064, 2752], // iPad 12.9 / 13 寸
+        ]
+        try XCTSkipUnless(accepted.contains([portrait.0, portrait.1]), "上架截图要用 App Store 要求的尺寸")
 
         XCUIDevice.shared.orientation = .portrait
 
@@ -24,13 +32,18 @@ final class AppStoreScreenshotsTests: XCTestCase {
         photoApp.launch()
         let photo = photoApp.images["原图"]
         XCTAssertTrue(photo.waitForExistence(timeout: 15))
-        // 要整张原图都在屏幕里，不然截图只拍到一半。
-        let window = photoApp.windows.firstMatch.frame
-        for _ in 0..<8 {
-            if photo.frame.maxY <= window.maxY - 24 { break }
-            photoApp.scrollViews.firstMatch.swipeUp()
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            // iPad 上面板放得下整张原图，滚到能看见再拍。
+            let window = photoApp.windows.firstMatch.frame
+            for _ in 0..<8 {
+                if photo.frame.maxY <= window.maxY - 24 { break }
+                photoApp.scrollViews.firstMatch.swipeUp()
+            }
+            XCTAssertLessThanOrEqual(photo.frame.maxY, window.maxY - 20, "原图要整个在屏幕里")
+        } else {
+            // 手机面板放不下整张原图，拍顶部的导入按钮。模拟器没有摄像头，只有“从相册选”。
+            XCTAssertTrue(photoApp.buttons["从相册选"].waitForExistence(timeout: 5))
         }
-        XCTAssertLessThanOrEqual(photo.frame.maxY, window.maxY - 20, "原图要整个在屏幕里")
         attach(photoApp, named: "上架截图-01-拍作业")
         photoApp.terminate()
 

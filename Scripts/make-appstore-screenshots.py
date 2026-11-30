@@ -8,7 +8,8 @@
 “上架截图-01-拍作业”这样的前缀；脚本按 01/02/03 找文件。
 
 用法：
-    Scripts/make-appstore-screenshots.py <原始截图目录> <输出目录>
+    Scripts/make-appstore-screenshots.py <原始截图目录> <输出目录> [文件名前缀]
+    iPhone 一套用前缀 iPhone-，得到 iPhone-01-拍作业.png 等。
 """
 
 import json
@@ -115,16 +116,17 @@ def find_raw(src: Path, number: str, slug: str):
 
 
 def main():
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
     src, out = Path(sys.argv[1]), Path(sys.argv[2])
+    prefix = sys.argv[3] if len(sys.argv) == 4 else ""
     out.mkdir(parents=True, exist_ok=True)
     for number, slug, caption in CAPTIONS:
         raw = find_raw(src, number, slug)
         if raw is None:
             sys.exit(f"没找到 {number}-{slug} 的原始截图：{src}")
         image = compose(raw, caption)
-        target = out / f"{number}-{slug}.png"
+        target = out / f"{prefix}{number}-{slug}.png"
         image.save(target, format="PNG")
         print(f"{target}  {image.width}x{image.height}")
 

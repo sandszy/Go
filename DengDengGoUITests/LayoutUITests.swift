@@ -21,7 +21,7 @@ final class LayoutUITests: XCTestCase {
         XCTAssertTrue(board.waitForExistence(timeout: 5))
         XCTAssertTrue(solveTab.exists)
 
-        // iPhone Duo 上 XCUIDevice 转不动内屏，要先用 DeviceHub（⌘←/⌘→）把模拟器转到横屏再跑。
+        // 标准 iPhone 模拟器可以用 XCUIDevice 转屏；转不过去时这条会跳过。
         let window = app.windows.firstMatch.frame
         try XCTSkipIf(window.height > window.width, "模拟器现在是竖屏；横屏布局这条要先把模拟器转成横屏再跑")
 
@@ -45,7 +45,7 @@ final class LayoutUITests: XCTestCase {
         let solveTab = app.buttons["做题"]
         XCTAssertTrue(board.waitForExistence(timeout: 5))
 
-        // iPhone Duo 上 XCUIDevice 转不动内屏，要先用 DeviceHub（⌘←/⌘→）把模拟器转到竖屏再跑。
+        // 标准 iPhone 模拟器可以用 XCUIDevice 转屏；转不过去时这条会跳过。
         let window = app.windows.firstMatch.frame
         try XCTSkipIf(window.width > window.height, "模拟器现在是横屏；竖屏布局这条要先把模拟器转成竖屏再跑")
 
@@ -186,7 +186,7 @@ final class LayoutUITests: XCTestCase {
             .firstMatch
     }
 
-    /// 抓整屏。iPad 横屏时 app.screenshot() 会把画面转 90° 还裁边；Duo 的 XCUIScreen 抓到的又是另一块黑屏，按机型选。
+    /// 抓整屏。iPad 横屏时 app.screenshot() 会把画面转 90° 还裁边；手机用 app.screenshot()，iPad 用整屏截图，按机型选。
     @MainActor
     private func attachFullScreenshot(of app: XCUIApplication, named name: String) {
         let screenshot = UIDevice.current.userInterfaceIdiom == .pad
@@ -198,7 +198,7 @@ final class LayoutUITests: XCTestCase {
         add(attachment)
     }
 
-    /// 抓 App 自己的窗口：iPhone Duo 有内外两块屏，XCUIScreen 抓到的是另一块，整张是黑的。
+    /// 抓 App 自己的窗口：手机用这个，iPad 用整屏截图。
     @MainActor
     private func attachScreenshot(of app: XCUIApplication, named name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
