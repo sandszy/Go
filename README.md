@@ -29,7 +29,7 @@ iPad 和 iPhone 都能用的围棋学习 App：拍下印刷的作业题，摆上
 Scripts/fetch-katago-model.sh
 ```
 
-下载到 `DengDengGo/Engine/kata1-b18c384nbt.bin.gz`，编译时自动打包进 App。没有模型时 App 照样能编译，只是不打分。KataGo 的模型按 KataGo Neural Network License 发布，可以随 App 分发，但要附上版权和许可声明。App 里有“致谢与许可”页（“显示坐标”那一行右边），许可原文在 `GoKit/Sources/GoUI/Licenses/`。
+下载到 `DengDengGo/Engine/kata1-b18c384nbt.bin.gz`，编译时自动打包进 App。没有模型时 App 照样能编译，只是不打分。Xcode Cloud 构建时，`ci_scripts/ci_post_clone.sh` 会自动跑这个脚本把模型下下来；下载失败会让构建失败，避免打出一个不能打分的包。KataGo 的模型按 KataGo Neural Network License 发布，可以随 App 分发，但要附上版权和许可声明。App 里有“致谢与许可”页（“显示坐标”那一行右边），许可原文在 `GoKit/Sources/GoUI/Licenses/`。
 
 启动参数（`-katagoHardware`、`-engineSelfTest` 等）见[技术架构](docs/技术架构.md#6-构建运行和测试)。在 Xcode 里是 Product → Scheme → Edit Scheme → Run → Arguments。
 
